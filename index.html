@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>p5 Hero Overlay (White BG)</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.6.0/p5.min.js"></script>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #fff;
+  }
+  .container {
+    position: relative;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+  }
+  .article-img {
+    width: 100vw;
+    height: auto;
+    display: block;
+  }
+  #canvas-container {
+    position: absolute;
+    top: 805px;          
+    left: 50%;
+    transform: translateX(-50%);
+    width: 55%;          
+    height: 440px;       
+    pointer-events: none;
+    overflow: hidden;
+  }
+  canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div id="canvas-container"></div>
+  <img class="article-img" src="screencapture-bloomberg-opinion-articles-2025-09-16-anti-americanism-is-hurting-us-brands-2025-10-06-09_30_19.png" alt="article screenshot">
+</div>
+
+<script>
+let shapes = [];
+let counter = 0;
+let maxSize = 120;
+let minSize = 60;
+let shapeImgs = [];
+let bgImg;
+
+function preload() {
+  bgImg = loadImage("Asset 30.png");
+  const names = [
+    "Asset 12.png","Asset 13.png","Asset 14.png","Asset 15.png","Asset 16.png",
+    "Asset 17.png","Asset 18.png","Asset 19.png","Asset 20.png",
+    "Asset 21.png","Asset 22.png","Asset 23.png","Asset 24.png",
+    "Asset 25.png","Asset 26.png","Asset 27.png","Asset 28.png",
+    "Asset 39.png","Asset 40.png","Asset 41.png","Asset 42.png"
+  ];
+  for (let n of names) shapeImgs.push(loadImage(n));
+}
+
+function setup() {
+  const container = document.getElementById("canvas-container");
+  const w = container.offsetWidth;
+  const h = container.offsetHeight;
+  const c = createCanvas(w, h);
+  c.parent("canvas-container");
+  imageMode(CENTER);
+}
+
+function windowResized() {
+  const container = document.getElementById("canvas-container");
+  resizeCanvas(container.offsetWidth, container.offsetHeight);
+}
+
+function draw() {
+  background(255); // white background
+  if (bgImg) {
+    let scaleFactor = 0.15;
+    let targetW = bgImg.width * scaleFactor;
+    let targetH = bgImg.height * scaleFactor;
+    image(bgImg, width / 2, height / 2, targetW, targetH);
+  }
+  for (let s of shapes) {
+    push();
+    translate(s.x, s.y);
+    rotate(s.rotation);
+    image(s.img, 0, 0, s.w, s.h);
+    pop();
+  }
+}
+
+function mouseMoved() {
+  if (mouseX>=0 && mouseX<=width && mouseY>=0 && mouseY<=height) {
+    let baseSize = random(minSize, maxSize);
+    let rotation = random(TWO_PI);
+    let imgChoice = random(shapeImgs);
+    let aspect = imgChoice.width / imgChoice.height;
+    let drawW, drawH;
+    if (aspect > 1) {
+      drawW = baseSize;
+      drawH = baseSize / aspect;
+    } else {
+      drawH = baseSize;
+      drawW = baseSize * aspect;
+    }
+    let newShape = { x: mouseX, y: mouseY, w: drawW, h: drawH, rotation, img: imgChoice };
+    if (counter % 8 === 0) shapes.push(newShape);
+    counter++;
+  }
+}
+</script>
+
+</body>
+</html>
