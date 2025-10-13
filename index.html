@@ -55,13 +55,14 @@ let shapeImgs = [];
 let bgImg;
 
 function preload() {
-  bgImg = loadImage("Asset 30.png");
+  bgImg = loadImage("Asset 46.png"); //46 engraving, 54 sticker
   const names = [
     "Asset 12.png","Asset 13.png","Asset 14.png","Asset 15.png","Asset 16.png",
     "Asset 17.png","Asset 18.png","Asset 19.png","Asset 20.png",
     "Asset 21.png","Asset 22.png","Asset 23.png","Asset 24.png",
     "Asset 25.png","Asset 26.png","Asset 27.png","Asset 28.png",
-    "Asset 39.png","Asset 40.png","Asset 41.png","Asset 42.png"
+    "Asset 39.png","Asset 40.png","Asset 41.png","Asset 42.png",
+    "Asset 48.png","Asset 49.png","Asset 50.png","Asset 51.png"
   ];
   for (let n of names) shapeImgs.push(loadImage(n));
 }
@@ -97,26 +98,101 @@ function draw() {
   }
 }
 
+// Clamp positions and draw shapes
 function mouseMoved() {
-  if (mouseX>=0 && mouseX<=width && mouseY>=0 && mouseY<=height) {
-    let baseSize = random(minSize, maxSize);
-    let rotation = random(TWO_PI);
-    let imgChoice = random(shapeImgs);
-    let aspect = imgChoice.width / imgChoice.height;
-    let drawW, drawH;
-    if (aspect > 1) {
-      drawW = baseSize;
-      drawH = baseSize / aspect;
-    } else {
-      drawH = baseSize;
-      drawW = baseSize * aspect;
-    }
-    let newShape = { x: mouseX, y: mouseY, w: drawW, h: drawH, rotation, img: imgChoice };
-    if (counter % 8 === 0) shapes.push(newShape);
-    counter++;
+  if (mouseX >= 0 && mouseX <= width && mouseY >= 0 && mouseY <= height) {
+    addShapeAt(mouseX, mouseY);
+  }
+}
+
+function addShapeAt(x, y) {
+  let baseSize = random(minSize, maxSize);
+  let rotation = random(TWO_PI);
+  let imgChoice = random(shapeImgs);
+  let aspect = imgChoice.width / imgChoice.height;
+  let drawW, drawH;
+
+  if (aspect > 1) {
+    drawW = baseSize;
+    drawH = baseSize / aspect;
+  } else {
+    drawH = baseSize;
+    drawW = baseSize * aspect;
+  }
+
+  let margin = 40;
+  let halfW = drawW / 2;
+  let halfH = drawH / 2;
+  let safeX = constrain(x, halfW + margin, width - halfW - margin);
+  let safeY = constrain(y, halfH + margin, height - halfH - margin);
+
+  let newShape = { x: safeX, y: safeY, w: drawW, h: drawH, rotation, img: imgChoice };
+  if (counter % 8 === 0 || counter === 0) shapes.push(newShape);
+  counter++;
+}
+
+// --- SCROLL BEHAVIOR ---
+window.addEventListener("scroll", handleScroll);
+
+let scrollPastTriggered = false;
+let scrollIntoTriggered = false;
+
+function handleScroll() {
+  const container = document.getElementById("canvas-container");
+  const rect = container.getBoundingClientRect();
+
+  // When the canvas enters the viewport
+  if (rect.top < window.innerHeight && rect.bottom > 0 && !scrollIntoTriggered) {
+    staggeredSpawn(3, 150, 400); // spawn 3 shapes with 150–400ms stagger
+    scrollIntoTriggered = true;
+  } 
+  // Reset when canvas leaves viewport
+  else if ((rect.bottom <= 0 || rect.top >= window.innerHeight) && scrollIntoTriggered) {
+    scrollIntoTriggered = false;
+  }
+
+  // When the canvas leaves viewport (scroll past top)
+  if (rect.bottom < 0 && !scrollPastTriggered) {
+    staggeredSpawn(3, 150, 400);
+    scrollPastTriggered = true;
+  } 
+  // Reset when scrolling back down
+  else if (rect.bottom >= 0 && scrollPastTriggered) {
+    scrollPastTriggered = false;
+  }
+}
+
+// Spawn multiple shapes with random staggered delay
+function staggeredSpawn(count, minDelay, maxDelay) {
+  for (let i = 0; i < count; i++) {
+    const delay = random(minDelay, maxDelay) * i;
+    setTimeout(() => {
+      let margin = 40;
+      let baseSize = random(minSize, maxSize);
+      let rotation = random(TWO_PI);
+      let imgChoice = random(shapeImgs);
+      let aspect = imgChoice.width / imgChoice.height;
+      let drawW, drawH;
+
+      if (aspect > 1) {
+        drawW = baseSize;
+        drawH = baseSize / aspect;
+      } else {
+        drawH = baseSize;
+        drawW = baseSize * aspect;
+      }
+
+      let halfW = drawW / 2;
+      let halfH = drawH / 2;
+      let safeX = random(halfW + margin, width - halfW - margin);
+      let safeY = random(halfH + margin, height - halfH - margin);
+
+      shapes.push({ x: safeX, y: safeY, w: drawW, h: drawH, rotation, img: imgChoice });
+    }, delay);
   }
 }
 </script>
 
 </body>
 </html>
+
